@@ -1,0 +1,38 @@
+.add-new-product {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 2rem;
+    font-family: Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.167;
+    letter-spacing: 0em;
+}
+
+.text-center{
+
+    text-align: center;
+}
+.btn-success {
+    background-color: white;
+    border-style: none;
+
+
+}
+
+.description-container {
+    width: 100%;
+    margin-bottom: 100px;
+  }
+  
+  .description-input {
+    width: 100%;
+    height: 100px;
+  }
+
+
+  .button-add-new-product {
+    &:hover {
+      background-color:#d19c00;
+      border-color: #d19c00;
+    }
+  }
+  

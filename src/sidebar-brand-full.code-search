@@ -1,0 +1,11 @@
+# Query: sidebar-brand-full
+# Flags: RegExp
+
+2 results - 2 files
+
+src\components\AppSidebar.js:
+  40:           <img src={logo} alt="Logo" className="sidebar-brand-full" height={32} width={100} />
+
+src\scss\_theme.scss:
+  18: .sidebar-brand-full {
+  }
