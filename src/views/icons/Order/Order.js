@@ -24,7 +24,7 @@ import {
 } from '@coreui/react';
 import CIcon from '@coreui/icons-react';
 import { cilMagnifyingGlass } from '@coreui/icons';
-import { getOrders } from '../../../action/order';
+import { getOrders, updateOrderStatus } from '../../../action/order';
 import Pagination from '../../pagination/pagination';
 const Order = () => {
   const [orders, setOrders] = useState([]);
@@ -78,6 +78,19 @@ const Order = () => {
   const closeModal = () => {
     setSelectedOrder(null);
     setShowModal(false);
+  };
+
+  const handleStatusChange = async (orderId, newStatus) => {
+    const response = await updateOrderStatus(orderId, newStatus);
+    if (response) {
+      // Refresh the orders list
+      const data = await getOrders({ page: currentPage, search, fromDate, toDate, limit: itemsPerPage });
+      if (data && data.code === 1) {
+        setOrders(data.result.orders);
+        setTotalPages(data.result.totalPages);
+        setTotalOrder(data.result.totalOrder);
+      }
+    }
   };
 
   return (
@@ -141,12 +154,12 @@ const Order = () => {
           {orders.length > 0 ? (
 
             orders.map((order, index) => (
-              <CTableRow> 
+              <CTableRow key={order._id}> 
                 <CTableDataCell >{(currentPage - 1) * itemsPerPage + index + 1}</CTableDataCell>
                 <CTableDataCell >{new Date(order.createdAt).toLocaleDateString()}</CTableDataCell>
-                <CTableDataCell >{order.user.CIN_Number}</CTableDataCell>
-                <CTableDataCell >{order.user.name}</CTableDataCell>
-                <CTableDataCell >{order.user.mobile}</CTableDataCell>
+                <CTableDataCell >{order.user || 'N/A'}</CTableDataCell>
+                <CTableDataCell >{order.shippingAddress?.[0]?.fullName || 'N/A'}</CTableDataCell>
+                <CTableDataCell >{order.shippingAddress?.[0]?.mobile || 'N/A'}</CTableDataCell>
                 <CTableDataCell >{order.orderNumber}</CTableDataCell>
                 <CTableDataCell >{order.totalQuantity}</CTableDataCell>
                 <CTableDataCell >{order.totalAmount}</CTableDataCell>
@@ -155,8 +168,23 @@ const Order = () => {
                 <CTableDataCell   >
                   <CButton onClick={() => openModal(order)}>&#128065;</CButton>
                 </CTableDataCell>
-                <CTableDataCell   >{/* Cancelled By */}</CTableDataCell>
-                <CTableDataCell   >{/* Action */}</CTableDataCell>
+                <CTableDataCell   >{order.trackingInfo[order.trackingInfo.length - 1]?.status === 'Cancelled' ? 'Customer' : '-'}</CTableDataCell>
+                <CTableDataCell   >
+                  <CFormSelect
+                    size="sm"
+                    value={order.trackingInfo[order.trackingInfo.length - 1]?.status || 'Pending'}
+                    onChange={(e) => handleStatusChange(order._id, e.target.value)}
+                    style={{ minWidth: '150px' }}
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Order Confirmed">Order Confirmed</option>
+                    <option value="Shipped">Shipped</option>
+                    <option value="Out for Delivery">Out for Delivery</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </CFormSelect>
+                </CTableDataCell>
               </CTableRow>
             ))): (
               <CTableRow>
@@ -186,23 +214,31 @@ const Order = () => {
                     </CTableRow>
                     <CTableRow>
                       <CTableHeaderCell scope="row">CIN No.</CTableHeaderCell>
-                      <CTableDataCell>{selectedOrder.user.CIN_Number}</CTableDataCell>
+                      <CTableDataCell>{selectedOrder.user || 'N/A'}</CTableDataCell>
                     </CTableRow>
                     <CTableRow>
                       <CTableHeaderCell scope="row">Name</CTableHeaderCell>
-                      <CTableDataCell>{selectedOrder.user.name}</CTableDataCell>
+                      <CTableDataCell>{selectedOrder.shippingAddress?.[0]?.fullName || 'N/A'}</CTableDataCell>
                     </CTableRow>
                     <CTableRow>
                       <CTableHeaderCell scope="row">Mobile No</CTableHeaderCell>
-                      <CTableDataCell>{selectedOrder.user.mobile}</CTableDataCell>
+                      <CTableDataCell>{selectedOrder.shippingAddress?.[0]?.mobile || 'N/A'}</CTableDataCell>
                     </CTableRow>
                     <CTableRow>
                       <CTableHeaderCell scope="row">Shipping Address</CTableHeaderCell>
-                      <CTableDataCell>{selectedOrder.shippingAddress}</CTableDataCell>
+                      <CTableDataCell>
+                        {selectedOrder.shippingAddress?.[0] ? 
+                          `${selectedOrder.shippingAddress[0].billing_address}, ${selectedOrder.shippingAddress[0].city}, ${selectedOrder.shippingAddress[0].state}, ${selectedOrder.shippingAddress[0].pinCode}` 
+                          : 'N/A'}
+                      </CTableDataCell>
                     </CTableRow>
                     <CTableRow>
                       <CTableHeaderCell scope="row">Billing Address</CTableHeaderCell>
-                      <CTableDataCell>{selectedOrder.billingAddress}</CTableDataCell>
+                      <CTableDataCell>
+                        {selectedOrder.billingAddress?.[0] ? 
+                          `${selectedOrder.billingAddress[0].billing_address}, ${selectedOrder.billingAddress[0].city}, ${selectedOrder.billingAddress[0].state}, ${selectedOrder.billingAddress[0].pinCode}` 
+                          : 'N/A'}
+                      </CTableDataCell>
                     </CTableRow>
                   </CTableBody>
                 </CTable>
@@ -233,7 +269,7 @@ const Order = () => {
                     </CTableRow>
                     <CTableRow>
                       <CTableHeaderCell scope="row">GSTIN</CTableHeaderCell>
-                      <CTableDataCell>{selectedOrder.user.GSTIN}</CTableDataCell>
+                      <CTableDataCell>N/A</CTableDataCell>
                     </CTableRow>
                   </CTableBody>
                 </CTable>
@@ -254,11 +290,11 @@ const Order = () => {
                     {selectedOrder.products.map((product, index) => (
                       <CTableRow key={product._id}>
                         <CTableDataCell>{index + 1}</CTableDataCell>
-                        <CTableDataCell>{product.sku}</CTableDataCell>
-                        <CTableDataCell>{product.name}</CTableDataCell>
+                        <CTableDataCell>{product.product?.SKU || 'N/A'}</CTableDataCell>
+                        <CTableDataCell>{product.product?.product_name || 'N/A'}</CTableDataCell>
                         <CTableDataCell>{product.quantity}</CTableDataCell>
-                        <CTableDataCell>{product.rate}</CTableDataCell>
-                        <CTableDataCell>{product.quantity * product.rate}</CTableDataCell>
+                        <CTableDataCell>{product.payable_price}</CTableDataCell>
+                        <CTableDataCell>{product.total_price}</CTableDataCell>
                       </CTableRow>
                     ))}
                   </CTableBody>
