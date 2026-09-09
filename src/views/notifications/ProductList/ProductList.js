@@ -58,8 +58,10 @@ const ProductList = () => {
     color: '',
     image_gallery: [],
     salesPackage:'',
-    netQuantity:''
+    netQuantity:'',
+    sizes: [],
   })
+  const [sizeInput, setSizeInput] = useState('')
   const [currentProductId, setCurrentProductId] = useState(null)
   const [productImagePreview, setProductImagePreview] = useState(null)
   const [imagePreviews, setImagePreviews] = useState([])
@@ -128,6 +130,7 @@ const ProductList = () => {
 
     let updatedFormData = {
       ...product,
+      sizes: Array.isArray(product.sizes) ? product.sizes : [],
       productImagePreview: product.productImage,
       imageGalleryPreviews: product.image_gallery.map((img) => img), 
     };
@@ -135,10 +138,28 @@ const ProductList = () => {
     setProductImagePreview(updatedFormData.productImagePreview);
     setImagePreviews(updatedFormData.imageGalleryPreviews); 
     setFormData(updatedFormData);
+    setSizeInput('');
     setColorModals(updatedColorModals);
     setCurrentProductId(product._id);
     setAddProductModalVisible(true);
 }
+
+  const handleAddSize = () => {
+    const value = sizeInput.trim();
+    if (!value) return;
+    setFormData((prev) => ({
+      ...prev,
+      sizes: [...(prev.sizes || []), value],
+    }));
+    setSizeInput('');
+  };
+
+  const handleRemoveSize = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      sizes: (prev.sizes || []).filter((_, i) => i !== index),
+    }));
+  };
 
 
   const handleChange = (e) => {
@@ -476,7 +497,35 @@ const ProductList = () => {
           }}
           onClick={() => {
             setAddProductModalVisible(true);
-            setFormData('');
+            setCurrentProductId(null);
+            setSizeInput('');
+            setFormData({
+              product_name: '',
+              description: '',
+              mrp_price: '',
+              selling_price: '',
+              SKU: '',
+              stock_quantity: '',
+              category: '',
+              sub_category: '',
+              productImage: '',
+              image_gallery: [],
+              tag_keywords: '',
+              url_slug: '',
+              seo_title: '',
+              seo_description: '',
+              brand: '',
+              weight: '',
+              dimensions: '',
+              material: '',
+              care_instruction: '',
+              returnPolicy: [],
+              shipping_option: '',
+              color: '',
+              salesPackage: '',
+              netQuantity: '',
+              sizes: [],
+            });
           }}
         >
           + Product
@@ -900,6 +949,53 @@ const ProductList = () => {
                   onChange={handleAddProductChange}
                 />
                 {errors.material && <div className="invalid-feedback">{errors.material}</div>}
+              </CCol>
+            </CRow>
+            <CRow>
+              <CCol xs="12" md="12">
+                <CFormLabel>Sizes</CFormLabel>
+                <div className="d-flex mb-2">
+                  <CFormInput
+                    placeholder="e.g. S, M, 42, Free Size"
+                    value={sizeInput}
+                    onChange={(e) => setSizeInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddSize();
+                      }
+                    }}
+                    className="me-2"
+                  />
+                  <CButton color="primary" type="button" onClick={handleAddSize}>
+                    +
+                  </CButton>
+                </div>
+                <div className="d-flex flex-wrap gap-2">
+                  {(formData.sizes || []).map((size, index) => (
+                    <span
+                      key={`${size}-${index}`}
+                      className="d-inline-flex align-items-center border rounded px-2 py-1"
+                      style={{ background: '#f4f4f4' }}
+                    >
+                      {size}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveSize(index)}
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          marginLeft: '6px',
+                          cursor: 'pointer',
+                          lineHeight: 1,
+                        }}
+                        aria-label={`Remove size ${size}`}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
               </CCol>
             </CRow>
             <CRow>

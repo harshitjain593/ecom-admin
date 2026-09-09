@@ -4,7 +4,13 @@ console.log("Server URL:",import.meta.env.VITE_APP_SERVER_URL);
 
 const server_url = import.meta.env.VITE_APP_SERVER_URL;
 
-
+const withSizesPayload = (productData) => {
+  const payload = { ...productData };
+  if (Array.isArray(payload.sizes)) {
+    payload.sizes = JSON.stringify(payload.sizes);
+  }
+  return payload;
+};
 
 export const AddNewProduct = async(productData) => {
   try {
@@ -15,7 +21,7 @@ export const AddNewProduct = async(productData) => {
     //   formData.append(key, productData[key]);
     // }
 
-    const response = await axios.post(`${server_url}/admin/product/add-product`, productData, {
+    const response = await axios.post(`${server_url}/admin/product/add-product`, withSizesPayload(productData), {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -113,12 +119,13 @@ export const deleteProduct = async(productId) => {
 export const updateProduct = async(productId, updatedFormData) => {
   try {
     console.log(updatedFormData,"form data for  the api")
+    const payload = withSizesPayload(updatedFormData);
     const formData = new FormData();
-    for (const key in updatedFormData) {
-      formData.append(key, updatedFormData[key]);
+    for (const key in payload) {
+      formData.append(key, payload[key]);
     }
 
-    const response = await axios.put(`${server_url}/admin/product/product/${productId}`, updatedFormData, {
+    const response = await axios.put(`${server_url}/admin/product/product/${productId}`, payload, {
       headers: {
         'Content-Type': 'multipart/form-data',
       } // <- Closing parenthesis was missing here

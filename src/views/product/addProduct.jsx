@@ -61,13 +61,31 @@ const AddProduct = ({ addProductModalVisible, setAddProductModalVisible, categor
     image_gallery: [],
     salesPackage: '',
     netQuantity: '',
-    
+    sizes: [],
   })
+  const [sizeInput, setSizeInput] = useState('')
 
   const [colorModals, setColorModals] = useState([
     { colorName: '', productName: '', product_image: '', product_image_preview: '', imageGallery: [], imageGalleryPreviews: [],SKU:"",stock_quantity:"" },
   ])
   const [currentColorIndex, setCurrentColorIndex] = useState(null);
+
+  const handleAddSize = () => {
+    const value = sizeInput.trim();
+    if (!value) return;
+    setFormData((prev) => ({
+      ...prev,
+      sizes: [...(prev.sizes || []), value],
+    }));
+    setSizeInput('');
+  };
+
+  const handleRemoveSize = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      sizes: (prev.sizes || []).filter((_, i) => i !== index),
+    }));
+  };
 
 
   const handleAddProductChange = (e) => {
@@ -603,7 +621,7 @@ const AddProduct = ({ addProductModalVisible, setAddProductModalVisible, categor
           </CRow>
           <CRow>
             
-          <CCol xs="12" md="6">
+            <CCol xs="12" md="6">
               <CFormInput
                 label={
                   <span>
@@ -627,6 +645,53 @@ const AddProduct = ({ addProductModalVisible, setAddProductModalVisible, categor
                 value={formData.salesPackage}
                 onChange={handleAddProductChange}
               />
+            </CCol>
+          </CRow>
+          <CRow>
+            <CCol xs="12" md="12">
+              <CFormLabel>Sizes</CFormLabel>
+              <div className="d-flex mb-2">
+                <CFormInput
+                  placeholder="e.g. S, M, 42, Free Size"
+                  value={sizeInput}
+                  onChange={(e) => setSizeInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddSize();
+                    }
+                  }}
+                  className="me-2"
+                />
+                <CButton color="primary" type="button" onClick={handleAddSize}>
+                  +
+                </CButton>
+              </div>
+              <div className="d-flex flex-wrap gap-2">
+                {(formData.sizes || []).map((size, index) => (
+                  <span
+                    key={`${size}-${index}`}
+                    className="d-inline-flex align-items-center border rounded px-2 py-1"
+                    style={{ background: '#f4f4f4' }}
+                  >
+                    {size}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSize(index)}
+                      style={{
+                        border: 'none',
+                        background: 'transparent',
+                        marginLeft: '6px',
+                        cursor: 'pointer',
+                        lineHeight: 1,
+                      }}
+                      aria-label={`Remove size ${size}`}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
             </CCol>
           </CRow>
           <CRow>
